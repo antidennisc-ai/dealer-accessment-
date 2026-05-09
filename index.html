@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FJD Trion · 代理健康度評估系統</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0d0d;
+  --surface: #141414;
+  --surface2: #1c1c1c;
+  --border: #2a2a2a;
+  --border2: #383838;
+  --text: #e8e6e0;
+  --text2: #7a7870;
+  --text3: #4a4845;
+  --accent: #5432EB;
+  --accent-dim: rgba(84,50,235,0.15);
+  --accent-glow: rgba(84,50,235,0.4);
+  --green: #1D9E75;
+  --green-dim: rgba(29,158,117,0.12);
+  --amber: #BA7517;
+  --amber-dim: rgba(186,117,23,0.12);
+  --red: #A32D2D;
+  --red-dim: rgba(163,45,45,0.12);
+  --mono: 'DM Mono', monospace;
+  --sans: 'Noto Sans TC', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Grid background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 48px 48px;
+  opacity: 0.3;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 48px 24px 80px;
+}
+
+/* Header */
+.header {
+  margin-bottom: 56px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 32px;
+}
+
+.brand-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent-glow);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,100% { box-shadow: 0 0 8px var(--accent-glow); }
+  50% { box-shadow: 0 0 20px var(--accent-glow), 0 0 40px rgba(84,50,235,0.2); }
+}
+
+.brand-name {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--text2);
+  text-transform: uppercase;
+}
+
+.headline {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+
+.headline em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.subhead {
+  font-size: 14px;
+  color: var(--text2);
+  line-height: 1.6;
+  font-weight: 300;
+  max-width: 520px;
+}
+
+/* Dealer input */
+.input-section {
+  margin-bottom: 40px;
+}
+
+.field-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 8px;
+}
+
+.dealer-input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 16px;
+  font-size: 15px;
+  font-family: var(--sans);
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.dealer-input::placeholder { color: var(--text3); }
+.dealer-input:focus { border-color: var(--accent); }
+
+/* Section divider */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  margin-top: 40px;
+}
+
+.section-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 3px;
+  border: 1px solid;
+}
+
+.tag-p1 { color: #5432EB; border-color: rgba(84,50,235,0.4); background: rgba(84,50,235,0.08); }
+.tag-p2 { color: #1D9E75; border-color: rgba(29,158,117,0.4); background: rgba(29,158,117,0.08); }
+.tag-screen { color: #BA7517; border-color: rgba(186,117,23,0.4); background: rgba(186,117,23,0.08); }
+
+.section-desc {
+  font-size: 12px;
+  color: var(--text3);
+  font-family: var(--mono);
+}
+
+/* Question cards */
+.questions { display: grid; gap: 8px; }
+
+.q-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  transition: border-color 0.2s;
+}
+
+.q-card:hover { border-color: var(--border2); }
+.q-card.answered { border-color: var(--border2); }
+
+.q-text {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.5;
+  flex: 1;
+}
+
+.q-weight {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.q-options {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.q-btn {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.q-btn:hover { border-color: var(--border2); color: var(--text); }
+
+.q-btn.selected-yes { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+.q-btn.selected-maybe { background: var(--amber-dim); border-color: var(--amber); color: var(--amber); }
+.q-btn.selected-no { background: var(--red-dim); border-color: var(--red); color: var(--red); }
+
+/* Submit button */
+.submit-wrap { margin-top: 32px; }
+
+.submit-btn {
+  width: 100%;
+  padding: 16px;
+  background: var(--accent);
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 14px;
+  font-family: var(--sans);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.submit-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+  transform: translateX(-100%);
+  transition: transform 0.4s;
+}
+
+.submit-btn:hover::after { transform: translateX(100%); }
+.submit-btn:hover { background: #4628d4; }
+.submit-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Result panel */
+.result {
+  display: none;
+  margin-top: 40px;
+  animation: fadeUp 0.4s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.result-card {
+  background: var(--surface);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.result-header {
+  padding: 24px 28px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.result-dealer {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+
+.result-tier {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.result-score-block {
+  text-align: right;
+}
+
+.result-score-num {
+  font-family: var(--mono);
+  font-size: 48px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.result-score-max {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--text3);
+}
+
+/* Score bar */
+.score-bar-wrap {
+  padding: 20px 28px;
+  border-bottom: 1px solid var(--border);
+}
+
+.score-bar-track {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.score-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.score-segments {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.score-seg-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text3);
+  letter-spacing: 0.06em;
+}
+
+/* Actions */
+.result-actions {
+  padding: 24px 28px;
+}
+
+.actions-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 14px;
+}
+
+.action-item {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.action-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  min-width: 18px;
+  padding-top: 1px;
+}
+
+/* Breakdown */
+.breakdown {
+  padding: 20px 28px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+
+.breakdown-item {
+  background: var(--surface2);
+  border-radius: 6px;
+  padding: 12px;
+}
+
+.breakdown-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text3);
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+
+.breakdown-bar {
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+
+.breakdown-fill { height: 100%; border-radius: 2px; }
+
+.breakdown-val {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text2);
+}
+
+/* Reset */
+.reset-btn {
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text2);
+  font-size: 13px;
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.reset-btn:hover { border-color: var(--border2); color: var(--text); }
+
+/* Responsive */
+@media (max-width: 540px) {
+  .q-card { flex-wrap: wrap; }
+  .q-options { width: 100%; justify-content: flex-end; }
+  .breakdown { grid-template-columns: 1fr; }
+  .result-header { flex-direction: column; gap: 12px; }
+  .result-score-block { text-align: left; }
+  .headline { font-size: 26px; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <span class="brand-name">FJD Trion · Dealer Intelligence</span>
+    </div>
+    <h1 class="headline">代理<em>健康度</em><br>評估系統</h1>
+    <p class="subhead">根據執行動力、體制條件與市場基礎，診斷代理的投資優先級與下一步行動方向。</p>
+  </div>
+
+  <div class="input-section">
+    <div class="field-label">代理名稱 / 地區</div>
+    <input class="dealer-input" id="dealer-name" type="text" placeholder="例：Müller Vermessung · 德國慕尼黑">
+  </div>
+
+  <!-- Section 1 -->
+  <div class="section-title">
+    <span class="section-tag tag-p1">執行動力</span>
+    <span class="section-desc">權重最高 — 決定能否落地</span>
+  </div>
+  <div class="questions" id="group-exec"></div>
+
+  <!-- Section 2 -->
+  <div class="section-title">
+    <span class="section-tag tag-p2">市場基礎</span>
+    <span class="section-desc">既有資源與客戶網絡</span>
+  </div>
+  <div class="questions" id="group-market"></div>
+
+  <!-- Section 3 -->
+  <div class="section-title">
+    <span class="section-tag tag-screen">篩選指標</span>
+    <span class="section-desc">決定是否值得持續投入</span>
+  </div>
+  <div class="questions" id="group-screen"></div>
+
+  <div class="submit-wrap">
+    <button class="submit-btn" id="submit-btn" onclick="runAssessment()">診斷代理優先級</button>
+  </div>
+
+  <div class="result" id="result"></div>
+
+</div>
+
+<script>
+const questions = {
+  "group-exec": [
+    { id:"q1", text:"公司內有明確的執行人（非老闆本人）", w:3 },
+    { id:"q2", text:"老闆表示願意接受硬性要求（leads反饋、視頻配合）", w:3 },
+    { id:"q5", text:"上次培訓後2週內有任何執行動作（約客戶、拍短片等）", w:3 },
+  ],
+  "group-market": [
+    { id:"q4", text:"已有基礎客戶網絡（測繪、建築、林業等相關行業）", w:2 },
+    { id:"q6", text:"願意參與聯合拍攝視頻或Demo活動", w:2 },
+    { id:"q7", text:"下單節奏穩定（非偶發性、有持續購買記錄）", w:2 },
+  ],
+  "group-screen": [
+    { id:"q3", text:"過去3個月有主動詢問產品或銷售支持", w:2 },
+  ]
+};
+
+const answers = {};
+const maxScore = Object.values(questions).flat().reduce((s,q)=>s+q.w*2,0);
+
+const groups = {};
+Object.entries(questions).forEach(([gid, qs])=>{
+  const container = document.getElementById(gid);
+  const grpAnswers = {};
+  groups[gid] = grpAnswers;
+  qs.forEach(q=>{
+    const card = document.createElement("div");
+    card.className = "q-card";
+    card.id = "card-"+q.id;
+    card.innerHTML = `
+      <span class="q-text">${q.text}</span>
+      <span class="q-weight">×${q.w}</span>
+      <div class="q-options">
+        <button class="q-btn" onclick="selectAnswer('${q.id}','${gid}',2,this)">是</button>
+        <button class="q-btn" onclick="selectAnswer('${q.id}','${gid}',1,this)">不確定</button>
+        <button class="q-btn" onclick="selectAnswer('${q.id}','${gid}',0,this)">否</button>
+      </div>`;
+    container.appendChild(card);
+  });
+});
+
+function selectAnswer(qid, gid, val, btn){
+  const card = document.getElementById("card-"+qid);
+  card.classList.add("answered");
+  card.querySelectorAll(".q-btn").forEach(b=>{
+    b.classList.remove("selected-yes","selected-maybe","selected-no");
+  });
+  const cls = val===2?"selected-yes":val===1?"selected-maybe":"selected-no";
+  btn.classList.add(cls);
+  answers[qid] = { val, w: Object.values(questions).flat().find(q=>q.id===qid).w };
+  checkReady();
+}
+
+function checkReady(){
+  const total = Object.values(questions).flat().length;
+  document.getElementById("submit-btn").disabled = Object.keys(answers).length < total;
+}
+checkReady();
+
+function groupScore(gid){
+  const qs = questions[gid];
+  const raw = qs.reduce((s,q)=> s + (answers[q.id]? answers[q.id].val * q.w : 0), 0);
+  const max = qs.reduce((s,q)=>s+q.w*2,0);
+  return { raw, max, pct: Math.round(raw/max*100) };
+}
+
+function runAssessment(){
+  const allQ = Object.values(questions).flat();
+  if(Object.keys(answers).length < allQ.length){ alert("請完整回答所有問題"); return; }
+
+  const raw = allQ.reduce((s,q)=> s + (answers[q.id]? answers[q.id].val * q.w : 0), 0);
+  const pct = Math.round(raw/maxScore*100);
+  const name = document.getElementById("dealer-name").value || "此代理";
+
+  const execS = groupScore("group-exec");
+  const marketS = groupScore("group-market");
+  const screenS = groupScore("group-screen");
+
+  let tier, color, barColor, actions;
+  if(pct>=70){
+    tier = "高潛力 — 重點投資";
+    color = "#1D9E75";
+    barColor = "#1D9E75";
+    actions = [
+      "本週安排第一次聯合Demo（你陪同完成全流程）",
+      "確認內部執行人姓名，直接進行產品與銷售SOP培訓",
+      "設定月度leads交換協議：視頻/反饋換leads",
+      "30天後Review成交率，決定是否升級展會聯合支持",
+      "納入季度穩定下單代理追蹤名單",
+    ];
+  } else if(pct>=40){
+    tier = "中潛力 — 條件投資";
+    color = "#BA7517";
+    barColor = "#BA7517";
+    actions = [
+      "找出公司內最有動力的人，繞過老闆層直接溝通",
+      "提供一次免費Demo SOP陪同，觀察執行速度與意願",
+      "要求2週內有一個具體行動（約客戶看demo / 拍一條短片）",
+      "若無任何行動 → 降為低優先，資源轉移至高潛力代理",
+      "下次拜訪前重新評估，觀察人員或老闆態度是否改變",
+    ];
+  } else {
+    tier = "低潛力 — 最低資源維持";
+    color = "#A32D2D";
+    barColor = "#A32D2D";
+    actions = [
+      "停止主動投入資源，改為被動響應模式",
+      "保持季度check-in，主要觀察是否有新的執行人員加入",
+      "若老闆態度無改變，考慮該區域重新開發替代代理",
+      "不為其定制SOP或安排聯合Demo（成本高、回報低）",
+      "將節省的資源集中在高/中潛力代理，加速滾動效應",
+    ];
+  }
+
+  const resultEl = document.getElementById("result");
+  resultEl.style.display = "block";
+  resultEl.innerHTML = `
+    <div class="result-card">
+      <div class="result-header">
+        <div>
+          <div class="result-dealer">${name}</div>
+          <div class="result-tier" style="color:${color}">${tier}</div>
+        </div>
+        <div class="result-score-block">
+          <div class="result-score-num" style="color:${color}">${pct}</div>
+          <div class="result-score-max">/ 100 分</div>
+        </div>
+      </div>
+
+      <div class="score-bar-wrap">
+        <div class="score-bar-track">
+          <div class="score-bar-fill" id="main-bar" style="width:0%;background:${barColor}"></div>
+        </div>
+        <div class="score-segments">
+          <span class="score-seg-label">0 低潛力</span>
+          <span class="score-seg-label">40 條件投資</span>
+          <span class="score-seg-label">70 重點投資</span>
+          <span class="score-seg-label">100</span>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <div class="actions-label">建議下一步行動</div>
+        ${actions.map((a,i)=>`<div class="action-item"><span class="action-num">${i+1}.</span><span>${a}</span></div>`).join("")}
+      </div>
+
+      <div class="breakdown">
+        <div class="breakdown-item">
+          <div class="breakdown-label">執行動力</div>
+          <div class="breakdown-bar"><div class="breakdown-fill" id="bar-exec" style="width:0%;background:#5432EB"></div></div>
+          <div class="breakdown-val">${execS.pct}%</div>
+        </div>
+        <div class="breakdown-item">
+          <div class="breakdown-label">市場基礎</div>
+          <div class="breakdown-bar"><div class="breakdown-fill" id="bar-market" style="width:0%;background:#1D9E75"></div></div>
+          <div class="breakdown-val">${marketS.pct}%</div>
+        </div>
+        <div class="breakdown-item">
+          <div class="breakdown-label">篩選指標</div>
+          <div class="breakdown-bar"><div class="breakdown-fill" id="bar-screen" style="width:0%;background:#BA7517"></div></div>
+          <div class="breakdown-val">${screenS.pct}%</div>
+        </div>
+      </div>
+    </div>
+    <button class="reset-btn" onclick="resetAll()">重新評估</button>
+  `;
+
+  setTimeout(()=>{
+    document.getElementById("main-bar").style.width = pct+"%";
+    document.getElementById("bar-exec").style.width = execS.pct+"%";
+    document.getElementById("bar-market").style.width = marketS.pct+"%";
+    document.getElementById("bar-screen").style.width = screenS.pct+"%";
+  }, 80);
+
+  resultEl.scrollIntoView({ behavior:"smooth", block:"start" });
+}
+
+function resetAll(){
+  Object.keys(answers).forEach(k=>delete answers[k]);
+  document.querySelectorAll(".q-btn").forEach(b=>{
+    b.classList.remove("selected-yes","selected-maybe","selected-no");
+  });
+  document.querySelectorAll(".q-card").forEach(c=>c.classList.remove("answered"));
+  document.getElementById("dealer-name").value = "";
+  document.getElementById("result").style.display = "none";
+  checkReady();
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+</script>
+</body>
+</html>
